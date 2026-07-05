@@ -17,7 +17,6 @@ type TerminalLivePendingInputFlushOptions<TTabType extends string> = {
   readonly liveInputRef: RefObject<TextInput | null>
   readonly liveInputTerminalHandlesRef: RefObject<Set<string>>
   readonly sendLiveTerminalInputRef: RefObject<TerminalLiveInputSender>
-  readonly setLiveInputCapture: (text: string) => void
 }
 
 type TerminalLivePendingInputFlush = {
@@ -35,8 +34,7 @@ export function useTerminalLivePendingInputFlush<TTabType extends string>({
   activeSessionTabTypeRef,
   liveInputRef,
   liveInputTerminalHandlesRef,
-  sendLiveTerminalInputRef,
-  setLiveInputCapture
+  sendLiveTerminalInputRef
 }: TerminalLivePendingInputFlushOptions<TTabType>): TerminalLivePendingInputFlush {
   const heldCommitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pendingLiveInputFlushRef = useRef<Promise<boolean> | null>(null)
@@ -63,9 +61,8 @@ export function useTerminalLivePendingInputFlush<TTabType extends string>({
 
   const clearPendingLiveInputCommit = useCallback(() => {
     resetMirrorState()
-    setLiveInputCapture('')
     liveInputRef.current?.setNativeProps({ text: '' })
-  }, [liveInputRef, resetMirrorState, setLiveInputCapture])
+  }, [liveInputRef, resetMirrorState])
 
   const waitForPendingLiveInputFlush = useCallback(async (): Promise<boolean> => {
     return waitForTerminalLivePendingFlush(pendingLiveInputFlushRef)

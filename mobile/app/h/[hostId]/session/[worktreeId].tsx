@@ -895,7 +895,6 @@ export default function SessionScreen() {
   const [autocompleteEnabled, setAutocompleteEnabled] = useState(false)
   const [terminalLinkOpenMode, setTerminalLinkOpenMode] =
     useState<MobileTerminalLinkOpenMode>('orca-browser')
-  const [liveInputCapture, setLiveInputCapture] = useState('')
   const {
     clearTerminalLiveInputDefault,
     defaultTerminalHandlesToLiveInput,
@@ -1084,8 +1083,7 @@ export default function SessionScreen() {
     liveInputRef,
     liveInputTerminalHandles,
     liveInputTerminalHandlesRef,
-    sendLiveTerminalInputRef,
-    setLiveInputCapture
+    sendLiveTerminalInputRef
   })
   const canSend =
     connState === 'connected' &&
@@ -4986,7 +4984,10 @@ export default function SessionScreen() {
                     <TextInput
                       ref={liveInputRef}
                       style={styles.liveInputCapture}
-                      value={liveInputCapture}
+                      // Why: this hidden capture field is uncontrolled and cleared
+                      // only via setNativeProps. A controlled value would rewrite the
+                      // native text on every keystroke, resetting Android's IME
+                      // composing region mid-word and truncating voice/CJK input.
                       onChangeText={handleLiveInputChange}
                       onKeyPress={handleLiveInputKeyPress}
                       onSubmitEditing={handleLiveInputSubmit}

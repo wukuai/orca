@@ -82,7 +82,6 @@ function createAccessoryInputCommitHarness({
   const clearPendingLiveInputCommit = vi.fn(() => {})
   const flushPendingLiveInputText = vi.fn(async (_expectedHandle: string | null) => flushResult)
   const waitForPendingLiveInputFlush = vi.fn(async () => waitResult)
-  const setLiveInputCapture = vi.fn((_text: string) => {})
 
   let commit: AccessoryInputCommitHarness['commit'] | null = null
   let renderer: ReactTestRenderer | null = null
@@ -99,7 +98,6 @@ function createAccessoryInputCommitHarness({
       pendingLiveInputHandleRef,
       sentLiveInputTextRef,
       sendLiveTerminalInputRef,
-      setLiveInputCapture,
       waitForPendingLiveInputFlush
     })
     return null

@@ -7,7 +7,6 @@ import { TERMINAL_LIVE_HELD_SYLLABLE_COMMIT_DELAY_MS } from './terminal-live-han
 import { useTerminalLiveInputCommit } from './use-terminal-live-input-commit'
 
 type TerminalLiveInputCommitHarness = {
-  readonly captures: readonly string[]
   readonly handlers: ReturnType<typeof useTerminalLiveInputCommit<string>>
   readonly sent: readonly string[]
   readonly setActiveSessionTabType: (next: string | undefined) => void
@@ -36,10 +35,6 @@ function createTerminalLiveInputCommitHarness({
   const activeHandle = 'terminal-a'
   const activeHandleRef: RefObject<string | null> = { current: activeHandle }
   const activeSessionTabTypeRef: RefObject<string | null> = { current: 'terminal' }
-  const captures: string[] = []
-  const setLiveInputCapture = (text: string): void => {
-    captures.push(text)
-  }
   const liveInputRef: RefObject<TextInput | null> = { current: null }
   const liveInputTerminalHandles = new Set([activeHandle])
   const liveInputTerminalHandlesRef: RefObject<Set<string>> = {
@@ -67,8 +62,7 @@ function createTerminalLiveInputCommitHarness({
       liveInputRef,
       liveInputTerminalHandles,
       liveInputTerminalHandlesRef,
-      sendLiveTerminalInputRef,
-      setLiveInputCapture
+      sendLiveTerminalInputRef
     })
     return null
   }
@@ -86,7 +80,6 @@ function createTerminalLiveInputCommitHarness({
   }
 
   return {
-    captures,
     handlers,
     sent,
     setActiveSessionTabType: (next: string | undefined): void => {
@@ -249,6 +242,34 @@ describe('terminal live input commit hook', () => {
 
     // Then
     await vi.waitFor(() => expect(sent).toEqual(['你好']))
+  })
+
+  it('Given a WeChat voice recognition stream When it grows Then each change mirrors only the new tail', async () => {
+    // Given: an uncontrolled capture field never resets composition, so every
+    // recognition update arrives as the full growing text.
+    const { handlers, sent } = createTerminalLiveInputCommitHarness()
+
+    // When
+    for (const fieldText of ['这', '这是', '这是一', '这是一段', '这是一段语', '这是一段语音']) {
+      handlers.handleLiveInputChange(fieldText)
+    }
+
+    // Then: no truncation and no stray spaces — the tail streams one code point at a time
+    await vi.waitFor(() => expect(sent).toEqual(['这', '是', '一', '段', '语', '音']))
+    expect(sent.join('')).toBe('这是一段语音')
+  })
+
+  it('Given streamed CJK text When recognition revises an earlier segment Then DEL corrects it', async () => {
+    // Given
+    const { handlers, sent } = createTerminalLiveInputCommitHarness()
+    handlers.handleLiveInputChange('这是世界')
+    await vi.waitFor(() => expect(sent).toEqual(['这是世界']))
+
+    // When: voice recognition revises the last two characters
+    handlers.handleLiveInputChange('这是时节')
+
+    // Then: only the diverging suffix is erased and rewritten
+    await vi.waitFor(() => expect(sent).toEqual(['这是世界', '\x7f\x7f时节']))
   })
 
   it('Given a held syllable When the hook unmounts Then cancels the settle timer', async () => {
