@@ -30,7 +30,6 @@ type TerminalLiveAccessoryInputCommitOptions = {
   readonly pendingLiveInputHandleRef: RefObject<string | null>
   readonly sentLiveInputTextRef: RefObject<string>
   readonly sendLiveTerminalInputRef: RefObject<TerminalLiveInputSender>
-  readonly setLiveInputCapture: (text: string) => void
   readonly waitForPendingLiveInputFlush: () => Promise<boolean>
 }
 
@@ -45,7 +44,6 @@ export function useTerminalLiveAccessoryInputCommit({
   pendingLiveInputHandleRef,
   sentLiveInputTextRef,
   sendLiveTerminalInputRef,
-  setLiveInputCapture,
   waitForPendingLiveInputFlush
 }: TerminalLiveAccessoryInputCommitOptions): (
   input: TerminalLiveAccessoryInput
@@ -79,7 +77,6 @@ export function useTerminalLiveAccessoryInputCommit({
           })
           // Why: accessory buttons do not emit native TextInput edits, so the
           // field is edited here and the mirror diff syncs the PTY echo.
-          setLiveInputCapture(editedText)
           liveInputRef.current?.setNativeProps({ text: editedText })
           applyLiveInputMirror(activeHandle, editedText)
           return { kind: 'handled' }
@@ -106,7 +103,6 @@ export function useTerminalLiveAccessoryInputCommit({
       pendingLiveInputHandleRef,
       sentLiveInputTextRef,
       sendLiveTerminalInputRef,
-      setLiveInputCapture,
       waitForPendingLiveInputFlush
     ]
   )

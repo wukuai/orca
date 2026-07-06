@@ -26,7 +26,6 @@ type TerminalLiveInputCommitOptions<TTabType extends string> = {
   readonly liveInputTerminalHandles: ReadonlySet<string>
   readonly liveInputTerminalHandlesRef: RefObject<Set<string>>
   readonly sendLiveTerminalInputRef: RefObject<TerminalLiveInputSender>
-  readonly setLiveInputCapture: (text: string) => void
 }
 
 type TerminalLiveInputCommitHandlers = {
@@ -48,8 +47,7 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
   liveInputRef,
   liveInputTerminalHandles,
   liveInputTerminalHandlesRef,
-  sendLiveTerminalInputRef,
-  setLiveInputCapture
+  sendLiveTerminalInputRef
 }: TerminalLiveInputCommitOptions<TTabType>): TerminalLiveInputCommitHandlers {
   const {
     applyLiveInputMirror,
@@ -64,8 +62,7 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
     activeSessionTabTypeRef,
     liveInputRef,
     liveInputTerminalHandlesRef,
-    sendLiveTerminalInputRef,
-    setLiveInputCapture
+    sendLiveTerminalInputRef
   })
 
   useEffect(() => {
@@ -110,16 +107,9 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
         return
       }
       const normalizedText = normalizeTerminalTextInput(text)
-      setLiveInputCapture(normalizedText)
       applyLiveInputMirror(activeHandle, normalizedText)
     },
-    [
-      activeHandle,
-      applyLiveInputMirror,
-      clearPendingLiveInputCommit,
-      liveInputTerminalHandles,
-      setLiveInputCapture
-    ]
+    [activeHandle, applyLiveInputMirror, clearPendingLiveInputCommit, liveInputTerminalHandles]
   )
 
   const handleLiveInputKeyPress = useCallback(
@@ -176,7 +166,6 @@ export function useTerminalLiveInputCommit<TTabType extends string>({
     pendingLiveInputHandleRef,
     sentLiveInputTextRef,
     sendLiveTerminalInputRef,
-    setLiveInputCapture,
     waitForPendingLiveInputFlush
   })
 
