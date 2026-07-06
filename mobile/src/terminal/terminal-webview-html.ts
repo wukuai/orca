@@ -745,7 +745,7 @@ window.onerror = function(msg) {
       disableStdin: true,
       cursorBlink: false,
       cursorStyle: 'bar',
-      cursorInactiveStyle: 'none',
+      cursorInactiveStyle: 'outline', // Why: xterm is never DOM-focused (input via hidden native field); 'none' hid the caret and made arrow-key cursor moves invisible.
       convertEol: false,
       allowProposedApi: true
     });
